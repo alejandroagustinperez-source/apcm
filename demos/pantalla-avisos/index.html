@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pantalla de avisos</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--fg:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#start{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;background:#0b0b0f;text-align:center;padding:6vmin}
+#start h1{font-size:clamp(22px,7vmin,56px);font-weight:800}
+#start p{font-size:clamp(14px,3.4vmin,26px);opacity:.75;max-width:30em}
+#start button{margin-top:3vmin;font:inherit;font-weight:800;font-size:clamp(18px,5vmin,36px);padding:2.2vmin 6vmin;border:0;border-radius:99px;background:#ffd23f;color:#111}
+</style>
+<div id="start">
+  <h1>Pantalla de avisos</h1>
+  <p>Sin sonido. Tocá para empezar: se pone en pantalla completa y se mantiene encendida.</p>
+  <button id="go" type="button">Empezar</button>
+</div>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6vmin;padding:7vmin 8vmin;opacity:0;transition:opacity 1s ease;pointer-events:none;overflow:hidden;background-size:220% 220%}
+.slide.on{opacity:1;animation:drift 16s ease-in-out infinite alternate}
+.slide::before,.slide::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.slide::before{width:70vmin;height:70vmin;right:-18vmin;top:-22vmin;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 68%);animation:float1 11s ease-in-out infinite alternate}
+.slide::after{width:55vmin;height:55vmin;left:-14vmin;bottom:-20vmin;background:radial-gradient(circle,rgba(0,0,0,.28),rgba(0,0,0,0) 70%);animation:float2 13s ease-in-out infinite alternate}
+.ico{position:absolute;right:5vmin;bottom:3vmin;font-size:clamp(90px,34vmin,360px);line-height:1;opacity:.16;transform:rotate(-8deg);pointer-events:none}
+.txt{position:relative;z-index:2;flex:1 1 0;min-width:0}
+.k{display:inline-block;font-size:clamp(16px,4vmin,34px);font-weight:800;padding:.8vmin 2.4vmin;border-radius:99px;background:rgba(255,255,255,.2);margin-bottom:3vmin}
+.h{font-size:clamp(34px,12vmin,150px);line-height:.98;font-weight:900;letter-spacing:-.03em;overflow-wrap:anywhere;text-shadow:0 .6vmin 0 rgba(0,0,0,.18)}
+.s{font-size:clamp(17px,4.8vmin,44px);line-height:1.25;margin-top:3.4vmin;font-weight:500;max-width:20em}
+.cta{display:inline-block;margin-top:5vmin;font-weight:900;font-size:clamp(18px,5.2vmin,46px);padding:1.8vmin 4.6vmin;border-radius:99px;background:#fff;color:#111;box-shadow:0 1vmin 0 rgba(0,0,0,.22)}
+.qr{position:relative;z-index:2;flex:0 0 auto;text-align:center}
+.qr .box{background:#fff;padding:2.4vmin;border-radius:3vmin;line-height:0;box-shadow:0 1.4vmin 0 rgba(0,0,0,.22)}
+.qr .box canvas,.qr .box img{width:min(36vmin,40vw)!important;height:auto!important}
+.qr small{display:block;margin-top:2vmin;font-size:clamp(13px,3.2vmin,28px);font-weight:800}
+.slide.on .k{animation:rise .7s .15s both cubic-bezier(.2,.8,.2,1)}
+.slide.on .h{animation:rise .8s .3s both cubic-bezier(.2,.8,.2,1)}
+.slide.on .s{animation:rise .8s .5s both cubic-bezier(.2,.8,.2,1)}
+.slide.on .cta{animation:rise .8s .7s both cubic-bezier(.2,.8,.2,1),pulse 2.4s 2s ease-in-out infinite}
+.slide.on .qr{animation:pop .8s .8s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{opacity:0;transform:translateY(5vmin)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes drift{from{background-position:0% 30%}to{background-position:100% 70%}}
+@keyframes float1{from{transform:translate(0,0)}to{transform:translate(-8vmin,10vmin)}}
+@keyframes float2{from{transform:translate(0,0)}to{transform:translate(10vmin,-8vmin)}}
+@media (orientation:portrait){.slide{flex-direction:column;text-align:center;gap:5vmin;padding:8vmin 6vmin}.txt{flex:0 1 auto}.s{margin-left:auto;margin-right:auto}.ico{right:50%;transform:translateX(50%) rotate(-8deg);bottom:1vmin}}
+#tag{position:fixed;top:calc(2vmin + env(safe-area-inset-top));right:3vmin;z-index:5;font-size:clamp(10px,2.2vmin,18px);font-weight:700;padding:.6vmin 1.6vmin;border-radius:99px;background:rgba(0,0,0,.35);opacity:.9}
+#dots{position:fixed;left:0;right:0;bottom:2.4vmin;z-index:5;display:flex;justify-content:center;gap:1.4vmin}
+#dots i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:rgba(255,255,255,.4);transition:all .4s}
+#dots i.on{width:4vmin;border-radius:99px;background:#fff}
+#bar{position:fixed;left:0;top:0;height:.9vmin;width:0;background:rgba(255,255,255,.8);z-index:5}
+</style>
+<div id="stage"></div>
+<div id="tag">Publicidad</div>
+<div id="dots"></div>
+<div id="bar"></div>
+
+<style>
+#hot{position:fixed;top:0;left:0;width:16vmin;height:16vmin;z-index:20}
+#panel{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;gap:2vmin;padding:6vmin;background:rgba(10,10,14,.97);font-size:clamp(14px,3.2vmin,24px);overflow:auto}
+#panel.open{display:flex}
+#panel h2{font-size:clamp(20px,5vmin,36px)}
+#panel table{border-collapse:collapse;width:100%}
+#panel td,#panel th{text-align:left;padding:1.2vmin 1vmin;border-bottom:1px solid #333}
+#panel .row{display:flex;gap:2vmin;flex-wrap:wrap;margin-top:2vmin}
+#panel button{font:inherit;font-weight:700;padding:1.6vmin 3.4vmin;border:0;border-radius:99px;background:#ffd23f;color:#111}
+#panel button.g{background:#333;color:#fff}
+</style>
+<div id="hot" aria-hidden="true"></div>
+<div id="panel" role="dialog" aria-label="Panel del chofer">
+  <h2>Panel del chofer</h2>
+  <p>Veces que se mostró cada aviso en este equipo (se guarda aunque cierres la página).</p>
+  <table><thead><tr><th>Aviso</th><th>Veces</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="row">
+    <button id="close" type="button">Seguir</button>
+    <button id="pause" type="button" class="g">Pausar</button>
+    <button id="reset" type="button" class="g">Poner contadores en 0</button>
+    <button id="exit" type="button" class="g">Salir de pantalla completa</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ====== AVISOS: editá solo esta lista ======
+   id: nombre interno para el contador | ico: emoji grande de fondo | fondo: gradiente
+   k: etiqueta | h: título | s: texto | cta: botón | url: si la ponés, aparece un QR | qrTexto: leyenda | seg: segundos */
+var AVISOS=[
+ {id:"date-un-gustazo",ico:"🎁",fondo:"linear-gradient(135deg,#6a0f4a,#d6336c 50%,#ff922b,#d6336c)",k:"Regalos y Navidad",h:"Date un gustazo estas fiestas",s:"Armá tu lista de regalos con el precio a la vista.",cta:"dateungustazo.com",url:"https://www.dateungustazo.com/?utm=pantalla-auto",qrTexto:"Escaneá con la cámara",seg:10},
+ {id:"tu-comercio",ico:"📣",fondo:"linear-gradient(135deg,#052e22,#0f7a55 50%,#7bd389,#0f7a55)",k:"Espacio disponible",h:"Tu comercio puede estar acá",s:"Tu aviso, en el auto, frente a quien viaja. Escribinos y lo armamos.",cta:"WhatsApp 2665 066606",url:"https://wa.me/5492665066606?text=Quiero%20anunciar%20en%20la%20pantalla%20del%20auto",qrTexto:"Escribinos por WhatsApp",seg:10},
+ {id:"aviso-ejemplo",ico:"⭐",fondo:"linear-gradient(135deg,#13163a,#3a3f8f 50%,#6c8cff,#3a3f8f)",k:"Aviso de ejemplo",h:"Acá va el cartel de tu negocio",s:"Nombre, oferta y cómo contactarte. Sin sonido, claro y de lejos.",cta:"Ejemplo de aviso",seg:8}
+];
+
+var estado={i:-1,pausa:false,timer:null,t0:0,dur:0};
+var stage=document.getElementById("stage"),bar=document.getElementById("bar"),dots=document.getElementById("dots");
+
+function leer(){try{return JSON.parse(localStorage.getItem("pantalla_contadores")||"{}")}catch(e){return {}}}
+function guardar(o){try{localStorage.setItem("pantalla_contadores",JSON.stringify(o))}catch(e){}}
+function contar(id){var o=leer();o[id]=(o[id]||0)+1;guardar(o)}
+
+function armar(){
+  AVISOS.forEach(function(a,n){
+    var d=document.createElement("div");d.className="slide";d.style.backgroundImage=a.fondo;d.id="sl"+n;
+    if(a.ico){var ic=document.createElement("div");ic.className="ico";ic.textContent=a.ico;d.appendChild(ic)}
+    var t=document.createElement("div");t.className="txt";
+    var k=document.createElement("div");k.className="k";k.textContent=a.k;
+    var h=document.createElement("div");h.className="h";h.textContent=a.h;
+    var s=document.createElement("div");s.className="s";s.textContent=a.s;
+    var c=document.createElement("div");c.className="cta";c.textContent=a.cta;
+    t.appendChild(k);t.appendChild(h);t.appendChild(s);t.appendChild(c);d.appendChild(t);
+    if(a.url&&window.QRCode){
+      var q=document.createElement("div");q.className="qr";
+      var b=document.createElement("div");b.className="box";q.appendChild(b);
+      var sm=document.createElement("small");sm.textContent=a.qrTexto||"Escaneá";q.appendChild(sm);
+      d.appendChild(q);
+      try{new QRCode(b,{text:a.url,width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}catch(e){q.style.display="none"}
+    }
+    stage.appendChild(d);
+    dots.appendChild(document.createElement("i"));
+  });
+}
+
+function mostrar(n){
+  var prev=document.querySelector(".slide.on");if(prev)prev.classList.remove("on");
+  var pd=dots.querySelector("i.on");if(pd)pd.classList.remove("on");
+  estado.i=n;document.getElementById("sl"+n).classList.add("on");dots.children[n].classList.add("on");
+  contar(AVISOS[n].id);
+  estado.dur=(AVISOS[n].seg||8)*1000;estado.t0=Date.now();bar.dataset.p=0;
+}
+function siguiente(){mostrar((estado.i+1)%AVISOS.length)}
+function tick(){
+  if(estado.pausa){estado.t0=Date.now()-(parseFloat(bar.dataset.p||0)*estado.dur);return}
+  var p=Math.min(1,(Date.now()-estado.t0)/estado.dur);bar.dataset.p=p;bar.style.width=(p*100)+"%";
+  if(p>=1)siguiente();
+}
+
+var wl=null,started=false;
+function pedirWake(){try{if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&started)pedirWake()});
+
+document.getElementById("go").addEventListener("click",function(){
+  var el=document.documentElement;
+  try{var r=el.requestFullscreen?el.requestFullscreen():null;if(r&&r.catch)r.catch(function(){})}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock){screen.orientation.lock("landscape").catch(function(){})}}catch(e){}
+  pedirWake();
+  document.getElementById("start").style.display="none";
+  if(!started){started=true;armar();mostrar(0);estado.timer=setInterval(tick,100)}
+});
+
+/* panel del chofer: 5 toques seguidos en la esquina de arriba a la izquierda (dentro de 3 segundos) */
+var hot=document.getElementById("hot"),panel=document.getElementById("panel"),toques=[];
+function abrirPanel(){
+  var o=leer(),tb=document.getElementById("rows");tb.textContent="";
+  AVISOS.forEach(function(a){var tr=document.createElement("tr"),x=document.createElement("td"),y=document.createElement("td");x.textContent=a.h;y.textContent=o[a.id]||0;tr.appendChild(x);tr.appendChild(y);tb.appendChild(tr)});
+  panel.classList.add("open");
+}
+hot.addEventListener("click",function(){
+  var ahora=Date.now();toques.push(ahora);
+  toques=toques.filter(function(t){return ahora-t<3000});
+  if(toques.length>=5){toques=[];abrirPanel()}
+});
+document.getElementById("close").addEventListener("click",function(){panel.classList.remove("open")});
+document.getElementById("pause").addEventListener("click",function(){estado.pausa=!estado.pausa;this.textContent=estado.pausa?"Reanudar":"Pausar"});
+document.getElementById("reset").addEventListener("click",function(){guardar({});abrirPanel()});
+document.getElementById("exit").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}panel.classList.remove("open")});
+</script>
+</body>
+</html>

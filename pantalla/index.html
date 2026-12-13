@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Pantalla de avisos</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="pantalla.css">
+</head>
+<body>
+<div id="inicio">
+  <h1>Pantalla de avisos</h1>
+  <p>Sin sonido. Tocá para empezar: se pone en pantalla completa y queda encendida.</p>
+  <button id="empezar" type="button">Empezar</button>
+  <small id="estado"></small>
+</div>
+<div id="barra" aria-hidden="true"></div>
+<header id="arriba"><span id="marca"></span><span id="publi">Publicidad</span></header>
+<main id="escena"></main>
+<div id="puntos" aria-hidden="true"></div>
+<div id="rincon" aria-hidden="true"></div>
+<div id="panel" role="dialog" aria-label="Panel del chofer">
+  <h2>Panel del chofer</h2>
+  <p>Vueltas completas de cada aviso en este celular.</p>
+  <table><tbody id="filas"></tbody></table>
+  <div class="botones">
+    <button id="seguir" type="button">Seguir</button>
+    <button id="pausa" type="button">Pausar</button>
+    <button id="saltar" type="button">Pasar al siguiente aviso</button>
+    <button id="cero" type="button">Contadores en cero</button>
+  </div>
+</div>
+<script src="qr.js"></script>
+<script src="avisos.js"></script>
+<script src="pantalla.js"></script>
+</body>
+</html>

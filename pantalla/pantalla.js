@@ -17,13 +17,24 @@
     return v.length ? v : window.AVISOS.filter(function (a) { return a.id === "anunciate"; });
   }
 
+  // Para gastar pocos datos: primero pregunta solo si algo cambió (menos de 1 KB)
+  // y baja los avisos completos, con sus fotos, únicamente cuando hay cambios.
+  var firma = "";
+  try { firma = localStorage.getItem("pantalla_firma") || ""; } catch (e) {}
+  function pedir(consulta) {
+    return fetch(API + "rs_pantalla?order=orden&select=" + consulta, { headers: { apikey: CLAVE }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
   function traer() {
-    return fetch(API + "rs_pantalla?select=*&order=orden", { headers: { apikey: CLAVE }, cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-      .then(function (filas) {
+    return pedir("id,orden,activo,desde,hasta,v:datos->>v").then(function (marcas) {
+      var nueva = JSON.stringify(marcas);
+      if (lista && nueva === firma) return;
+      return pedir("*").then(function (filas) {
         lista = filas.map(function (f) { return Object.assign({}, f.datos, { id: f.id, activo: f.activo, desde: f.desde, hasta: f.hasta }); });
-        try { localStorage.setItem("pantalla_avisos", JSON.stringify(lista)); } catch (e) {}
-      }).catch(function () {});
+        firma = nueva;
+        try { localStorage.setItem("pantalla_avisos", JSON.stringify(lista)); localStorage.setItem("pantalla_firma", firma); } catch (e) {}
+      });
+    }).catch(function () {});
   }
 
   function visual(v) {

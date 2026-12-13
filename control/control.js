@@ -163,7 +163,7 @@
         if (n.length < 11) { error.textContent = "Revisá el número de WhatsApp: característica y número, sin el 15."; return; }
         url = "https://wa.me/" + n + (link.mensaje ? "?text=" + encodeURIComponent(link.mensaje) : "");
       } else if (!/^https?:\/\//.test(url)) url = "https://" + url;
-      d.url = url; guardar.disabled = true;
+      d.url = url; d.v = Date.now(); guardar.disabled = true; // v: la pantalla baja el aviso de nuevo solo si cambió
       db.from("rs_pantalla").upsert(a).then(function (r) { guardar.disabled = false; if (r.error) error.textContent = r.error.message; else { lista(); scrollTo(0, 0); } });
     } },
       h("section", {}, h("h2", {}, esNuevo ? "Nueva publicidad" : d.marca), h("div", { class: "campos" }, campo("Nombre del negocio", d, "marca", 40), h("label", {}, "Colores", color), fecha("Desde (opcional)", "desde"), fecha("Hasta (opcional)", "hasta")), barra),

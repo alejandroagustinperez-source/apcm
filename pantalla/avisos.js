@@ -23,7 +23,9 @@ window.AVISOS = [
     pasos: [
       { problema: "No sabés qué le pasa ni por dónde empezar.", solucion: "Contale tu problema al asistente con inteligencia artificial: te explica paso a paso, gratis.", visual: { chat: [["yo", "El lavarropas no desagota"], ["ellos", "Primero desenchufalo. Después revisemos el filtro de abajo, paso a paso."]] } },
       { problema: "Querés arreglarlo vos y gastar menos.", solucion: "En el blog tenés guías gratis de electricidad, plomería, gas, humedad y electrodomésticos.", visual: { lista: ["Electricidad", "Plomería", "Gas", "Humedad", "Electrodomésticos", "Carpintería"] } },
-      { problema: "Preferís que lo arregle alguien de confianza.", solucion: "Pedí un profesional desde la página y lo coordinamos por WhatsApp.", visual: { grande: "San Luis", bajo: "Capital · La Punta · Juana Koslay · Potrero de los Funes" } },
+      { problema: "No sabés a quién llamar para arreglarlo.", solucion: "Vas a poder encontrar profesionales: un listado de cada uno, por rubro y por zona.", visual: { lista: ["Plomeros y gasistas", "Electricistas", "Cerrajeros", "Carpinteros y herreros", "Albañiles y pintores", "Aire y electrodomésticos"] } },
+      { problema: "No querés decidir sin saber cuánto te va a salir.", solucion: "Pedís presupuesto y, si llegan a un acuerdo, le das el trabajo.", visual: { chips: ["1. Elegís al profesional", "2. Pedís el presupuesto", "3. Si te sirve, hace el trabajo"] } },
+      { problema: "¿Y dónde encuentro profesionales cerca?", solucion: "Empezamos en San Luis capital, La Punta, Juana Koslay y Potrero de los Funes.", visual: { grande: "San Luis", bajo: "Pedís desde la página y coordinamos por WhatsApp" } },
       { problema: "Cuando algo falla, buscás la respuesta a las apuradas.", solucion: "Tené las guías a mano en nuestro ebook.", visual: { grande: "Ebook", bajo: "Las reparaciones del hogar, ordenadas" } }
     ],
     cierre: { titulo: "Tu casa, sin vueltas", texto: "Escaneá y contanos qué se rompió.", leyendaQr: "Abrí la cámara y apuntá", direccion: "reparacionessimplesdelhogar.com.ar" }

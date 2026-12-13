@@ -1,5 +1,5 @@
 // Guarda todo en el celular para que funcione sin señal; con señal trae lo último.
-var CACHE = "pantalla-v1";
+var CACHE = "pantalla-v2";
 var ARCHIVOS = ["./", "index.html", "pantalla.css", "pantalla.js", "avisos.js", "qr.js", "manifest.json", "icon-192.png", "icon-512.png",
   "img/arbol.jpg", "img/parejas.jpg", "img/hogar.jpg", "img/tecnologia.jpg", "img/bebes.jpg", "img/mascotas.jpg"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); })); });

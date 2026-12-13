@@ -3,9 +3,27 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, clase, texto) { var n = document.createElement(tag); if (clase) n.className = clase; if (texto != null) n.textContent = texto; return n; };
 
+  // Los avisos se manejan desde el tablero (pestaña Publicidad). Orden de preferencia:
+  // lo último bajado de internet, la copia guardada en el celular y, la primera vez sin señal, avisos.js.
+  var API = "https://bgjwxlfopuaebuqciaes.supabase.co/rest/v1/", CLAVE = "sb_publishable_NsEDXG1sWXYl5MmuhM0ZIQ_ySf6loIm";
+  var lista = null;
+  try { lista = JSON.parse(localStorage.getItem("pantalla_avisos")); } catch (e) {}
+
   function vigentes() {
     var d = new Date(), hoy = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    return window.AVISOS.filter(function (a) { return a.activo !== false && (!a.desde || hoy >= a.desde) && (!a.hasta || hoy <= a.hasta); });
+    var todos = lista || window.AVISOS;
+    var v = todos.filter(function (a) { return a.activo !== false && (!a.desde || hoy >= a.desde) && (!a.hasta || hoy <= a.hasta); });
+    // Si no queda ninguno activo, se ofrece el espacio.
+    return v.length ? v : window.AVISOS.filter(function (a) { return a.id === "anunciate"; });
+  }
+
+  function traer() {
+    return fetch(API + "rs_pantalla?select=*&order=orden", { headers: { apikey: CLAVE }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (filas) {
+        lista = filas.map(function (f) { return Object.assign({}, f.datos, { id: f.id, activo: f.activo, desde: f.desde, hasta: f.hasta }); });
+        try { localStorage.setItem("pantalla_avisos", JSON.stringify(lista)); } catch (e) {}
+      }).catch(function () {});
   }
 
   function visual(v) {
@@ -35,7 +53,7 @@
 
   function laminas(a) {
     var lista = [];
-    var p = el("section", "lamina portada");
+    var p = el("section", "lamina portada" + (a.portada.visual ? "" : " sola"));
     var izq = p.appendChild(el("div"));
     izq.appendChild(el("h1", "titulo entra", a.portada.titulo));
     izq.appendChild(el("p", "texto entra d1", a.portada.texto));
@@ -43,7 +61,7 @@
     lista.push({ nodo: p, ms: tiempo(p, a.portada.seg) });
 
     a.pasos.forEach(function (s) {
-      var n = el("section", "lamina paso"), t = n.appendChild(el("div"));
+      var n = el("section", "lamina paso" + (s.visual ? "" : " sola")), t = n.appendChild(el("div"));
       var pr = t.appendChild(el("div", "problema entra")); pr.appendChild(el("span", "etiqueta", "El problema")); pr.appendChild(el("p", "", s.problema));
       var so = t.appendChild(el("div", "solucion entra d2")); so.appendChild(el("span", "etiqueta", "La solución")); so.appendChild(el("p", "", s.solucion));
       n.appendChild(visual(s.visual));
@@ -62,15 +80,24 @@
     return lista;
   }
 
-  var avisos = [], iA = 0, actuales = [], iL = 0, inicio = 0, transcurrido = 0, pausado = false, corriendo = false, bloqueo = null;
+  var instalada = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  var avisos = [], iA = 0, actual = "", actuales = [], iL = 0, inicio = 0, transcurrido = 0, pausado = false, corriendo = false, bloqueo = null;
 
   function leer() { try { return JSON.parse(localStorage.getItem("pantalla_vueltas") || "{}"); } catch (e) { return {}; } }
   function guardar(o) { try { localStorage.setItem("pantalla_vueltas", JSON.stringify(o)); } catch (e) {} }
 
+  // Se vuelve a armar la lista en cada cambio de aviso: lo que cambies en el tablero entra solo.
+  function siguiente() {
+    var v = vigentes(), i = v.map(function (a) { return a.id; }).indexOf(actual);
+    // Si el que se estaba mostrando ya no está, sigue por la misma posición.
+    cargarAviso(i < 0 ? iA : i + 1);
+  }
+
   function cargarAviso(i) {
-    if (i === 0) avisos = vigentes();
+    avisos = vigentes();
     iA = i % avisos.length;
     var a = avisos[iA];
+    actual = a.id;
     var r = document.documentElement.style;
     r.setProperty("--c1", a.tema[0]); r.setProperty("--c2", a.tema[1]); r.setProperty("--a", a.tema[2]);
     $("marca").textContent = a.marca;
@@ -88,8 +115,8 @@
 
   function avanzar() {
     if (iL + 1 < actuales.length) return mostrar(iL + 1);
-    var o = leer(), id = avisos[iA].id; o[id] = (o[id] || 0) + 1; guardar(o);
-    cargarAviso((iA + 1) % avisos.length);
+    var o = leer(); o[actual] = (o[actual] || 0) + 1; guardar(o);
+    siguiente();
   }
 
   function reloj() {
@@ -105,7 +132,7 @@
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { bloqueo = l; }).catch(function () {}); }
   document.addEventListener("visibilitychange", function () {
     if (!corriendo) return;
-    if (document.visibilityState === "visible") { despierta(); if (!$("panel").classList.contains("abierto")) reanudar(); } else detener();
+    if (document.visibilityState === "visible") { despierta(); reanudar(); actualizar(); } else detener();
   });
 
   function empezar(completa) {
@@ -113,37 +140,30 @@
     despierta();
     if (corriendo) return;
     $("inicio").style.display = "none"; corriendo = true;
-    cargarAviso(0);
-    setInterval(reloj, 100);
+    // Espera la lista como mucho 4 segundos; sin señal arranca con la guardada.
+    Promise.race([traer(), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () {
+      cargarAviso(0);
+      setInterval(reloj, 100);
+      latido();
+      setInterval(actualizar, 2 * 60 * 1000);
+    });
   }
-  $("empezar").addEventListener("click", function () { empezar(true); });
 
-  // Tocar la pantalla no hace nada. El panel del chofer se abre solo con una clave de toques:
-  // las cuatro esquinas en orden (arriba izquierda, arriba derecha, abajo derecha, abajo izquierda) en menos de 8 segundos.
-  var paso = 0, desde = 0, cierre;
-  document.addEventListener("pointerdown", function (e) {
-    if ($("panel").classList.contains("abierto")) { esperarCierre(); return; }
-    var lado = Math.min(innerWidth, innerHeight) * 0.2;
-    var izq = e.clientX < lado, der = e.clientX > innerWidth - lado, arriba = e.clientY < lado, abajo = e.clientY > innerHeight - lado;
-    var esquina = arriba && izq ? 0 : arriba && der ? 1 : abajo && der ? 2 : abajo && izq ? 3 : -1;
-    if (paso && Date.now() - desde > 8000) paso = 0;
-    if (esquina === paso) { if (!paso) desde = Date.now(); paso++; } else paso = 0;
-    if (paso === 4) { paso = 0; abrirPanel(); }
-  });
-  // Sin menú al mantener apretado, sin arrastrar y sin zoom.
-  ["contextmenu", "dragstart", "gesturestart", "dblclick"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
-  // Si el panel queda abierto, se cierra solo y sigue la publicidad.
-  function esperarCierre() { clearTimeout(cierre); cierre = setTimeout(cerrarPanel, 30000); }
-  function filas() {
-    var o = leer(); $("filas").textContent = "";
-    window.AVISOS.forEach(function (a) { var r = $("filas").appendChild(el("tr")); r.appendChild(el("td", "", a.marca)); r.appendChild(el("td", "", String(o[a.id] || 0))); });
+  // Le avisa al tablero que la pantalla está encendida (solo la app instalada, no las vistas previas).
+  function latido() {
+    if (!instalada || !navigator.onLine) return;
+    fetch(API + "rpc/rs_pantalla_latido", { method: "POST", headers: { apikey: CLAVE, "Content-Type": "application/json" }, body: JSON.stringify({ p_vueltas: leer() }) }).catch(function () {});
   }
-  function abrirPanel() { detener(); filas(); $("panel").classList.add("abierto"); esperarCierre(); }
-  function cerrarPanel() { clearTimeout(cierre); $("panel").classList.remove("abierto"); reanudar(); }
-  $("seguir").addEventListener("click", function () { cerrarPanel(); empezar(true); });
-  $("pausa").addEventListener("click", function () { clearTimeout(cierre); $("panel").classList.remove("abierto"); });
-  $("saltar").addEventListener("click", function () { cerrarPanel(); cargarAviso((iA + 1) % avisos.length); });
-  $("cero").addEventListener("click", function () { guardar({}); filas(); });
+  function actualizar() { traer(); latido(); }
+  $("empezar").addEventListener("click", function () { trabar(); empezar(true); });
+
+  // El pasajero no puede hacer nada: todo se maneja desde el tablero.
+  // Sin menú al mantener apretado, sin arrastrar, sin zoom y sin teclas.
+  ["contextmenu", "dragstart", "gesturestart", "dblclick", "selectstart", "wheel", "keydown"].forEach(function (n) { document.addEventListener(n, function (e) { if (corriendo) e.preventDefault(); }, { passive: false }); });
+  // El botón "atrás" no saca de la publicidad.
+  function trabar() { history.pushState({ pantalla: true }, ""); }
+  addEventListener("popstate", function () { if (corriendo) trabar(); });
+  document.addEventListener("pointerdown", function () { if (corriendo && (!history.state || !history.state.pantalla)) trabar(); });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; })
@@ -152,5 +172,5 @@
     setInterval(function () { if (navigator.onLine) location.reload(); }, 6 * 3600 * 1000);
   }
   // Instalada como app arranca sola.
-  if (matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches) empezar(false);
+  if (instalada) { trabar(); empezar(false); }
 })();

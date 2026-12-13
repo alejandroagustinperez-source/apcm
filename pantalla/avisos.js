@@ -1,5 +1,5 @@
 /* =============================================================
-   AVISOS DE LA PANTALLA  ·  para sumar un anunciante, copiá un bloque.
+   COPIA DE RESPALDO. Los avisos se manejan desde el tablero (pestaña Publicidad).
    -------------------------------------------------------------
    id      nombre interno (se usa en el contador)
    marca   nombre que se ve arriba

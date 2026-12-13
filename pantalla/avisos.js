@@ -1,5 +1,5 @@
 /* =============================================================
-   COPIA DE RESPALDO. Los avisos se manejan desde el tablero (pestaña Publicidad).
+   COPIA DE RESPALDO. Los avisos se manejan desde /control/.
    -------------------------------------------------------------
    id      nombre interno (se usa en el contador)
    marca   nombre que se ve arriba

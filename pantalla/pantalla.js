@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, clase, texto) { var n = document.createElement(tag); if (clase) n.className = clase; if (texto != null) n.textContent = texto; return n; };
 
-  // Los avisos se manejan desde el tablero (pestaña Publicidad). Orden de preferencia:
+  // Los avisos se manejan desde /control/. Orden de preferencia:
   // lo último bajado de internet, la copia guardada en el celular y, la primera vez sin señal, avisos.js.
   var API = "https://bgjwxlfopuaebuqciaes.supabase.co/rest/v1/", CLAVE = "sb_publishable_NsEDXG1sWXYl5MmuhM0ZIQ_ySf6loIm";
   var lista = null;

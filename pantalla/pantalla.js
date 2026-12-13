@@ -118,19 +118,30 @@
   }
   $("empezar").addEventListener("click", function () { empezar(true); });
 
-  // Panel del chofer: mantener apretado el rincón de abajo a la izquierda.
-  var apretado;
-  $("rincon").addEventListener("pointerdown", function () { apretado = setTimeout(abrirPanel, 900); });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (e) { $("rincon").addEventListener(e, function () { clearTimeout(apretado); }); });
-  $("rincon").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  // Tocar la pantalla no hace nada. El panel del chofer se abre solo con una clave de toques:
+  // las cuatro esquinas en orden (arriba izquierda, arriba derecha, abajo derecha, abajo izquierda) en menos de 8 segundos.
+  var paso = 0, desde = 0, cierre;
+  document.addEventListener("pointerdown", function (e) {
+    if ($("panel").classList.contains("abierto")) { esperarCierre(); return; }
+    var lado = Math.min(innerWidth, innerHeight) * 0.2;
+    var izq = e.clientX < lado, der = e.clientX > innerWidth - lado, arriba = e.clientY < lado, abajo = e.clientY > innerHeight - lado;
+    var esquina = arriba && izq ? 0 : arriba && der ? 1 : abajo && der ? 2 : abajo && izq ? 3 : -1;
+    if (paso && Date.now() - desde > 8000) paso = 0;
+    if (esquina === paso) { if (!paso) desde = Date.now(); paso++; } else paso = 0;
+    if (paso === 4) { paso = 0; abrirPanel(); }
+  });
+  // Sin menú al mantener apretado, sin arrastrar y sin zoom.
+  ["contextmenu", "dragstart", "gesturestart", "dblclick"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  // Si el panel queda abierto, se cierra solo y sigue la publicidad.
+  function esperarCierre() { clearTimeout(cierre); cierre = setTimeout(cerrarPanel, 30000); }
   function filas() {
     var o = leer(); $("filas").textContent = "";
     window.AVISOS.forEach(function (a) { var r = $("filas").appendChild(el("tr")); r.appendChild(el("td", "", a.marca)); r.appendChild(el("td", "", String(o[a.id] || 0))); });
   }
-  function abrirPanel() { detener(); filas(); $("panel").classList.add("abierto"); }
-  function cerrarPanel() { $("panel").classList.remove("abierto"); $("pausa").textContent = "Pausar"; reanudar(); }
+  function abrirPanel() { detener(); filas(); $("panel").classList.add("abierto"); esperarCierre(); }
+  function cerrarPanel() { clearTimeout(cierre); $("panel").classList.remove("abierto"); reanudar(); }
   $("seguir").addEventListener("click", function () { cerrarPanel(); empezar(true); });
-  $("pausa").addEventListener("click", function () { $("panel").classList.remove("abierto"); });
+  $("pausa").addEventListener("click", function () { clearTimeout(cierre); $("panel").classList.remove("abierto"); });
   $("saltar").addEventListener("click", function () { cerrarPanel(); cargarAviso((iA + 1) % avisos.length); });
   $("cero").addEventListener("click", function () { guardar({}); filas(); });
 

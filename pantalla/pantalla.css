@@ -1,5 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+#panel{touch-action:pan-y}
 :root{--c1:#14243d;--c2:#2a5184;--a:#ff8a1f}
 body{background:linear-gradient(135deg,var(--c1),var(--c2));transition:background .6s}
 button{font:inherit;font-weight:800;border:0;border-radius:99px;background:#ffd23f;color:#111;padding:2.4vmin 6vmin;cursor:pointer}
@@ -50,7 +51,6 @@ button{font:inherit;font-weight:800;border:0;border-radius:99px;background:#ffd2
 #puntos{position:fixed;z-index:5;bottom:3vmin;left:0;right:0;display:flex;justify-content:center;gap:1.4vmin}
 #puntos i{width:1.5vmin;height:1.5vmin;border-radius:99px;background:rgba(255,255,255,.35);transition:all .3s}
 #puntos i.on{width:5vmin;background:#fff}
-#rincon{position:fixed;left:0;bottom:0;width:18vmin;height:18vmin;z-index:20}
 #panel{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;gap:3vmin;padding:6vmin;background:rgba(10,10,14,.97);font-size:3.8vmin;overflow:auto}
 #panel.abierto{display:flex}
 #panel table{border-collapse:collapse;width:100%}#panel td{padding:1.4vmin 1vmin;border-bottom:1px solid #333}

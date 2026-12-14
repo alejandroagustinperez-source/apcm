@@ -1,7 +1,7 @@
 // Foto de fondo por defecto de cada lámina: [portada, problema 1, problema 2, …, cierre].
 // Desde /control/ se puede poner otra foto en cualquier lámina ("" = sin foto, fondo animado).
 window.FOTOS = {
-  reparaciones: ["lavarropas", "canilla", "termica", "humedad", "cerradura", "ventilador", "gotera", "gas"],
+  reparaciones: ["lavarropas", "canilla", "gas", "humedad", "ventilador", "gotera", "cerradura", "tecnico", "termica", "lavarropas"],
   gustazo: ["arbol", "tecnologia", "parejas", "ofertas", "belleza", "mascotas"],
   miquipu: ["", "", "", "", "", "", ""],
   selah: ["cena", "rafael", "cena", "rafael", "cena"],

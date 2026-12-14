@@ -1,7 +1,7 @@
 // Guarda todo en el celular para que funcione sin señal; con señal trae lo último.
-var CACHE = "pantalla-v3";
+var CACHE = "pantalla-v4";
 var ARCHIVOS = ["./", "index.html", "pantalla.css", "pantalla.js", "avisos.js", "fotos.js", "qr.js", "manifest.json", "icon-192.png", "icon-512.png",
-  "img/arbol.jpg", "img/bebes.jpg", "img/belleza.jpg", "img/canilla.jpg", "img/cena.jpg", "img/cerradura.jpg", "img/gas.jpg", "img/gotera.jpg", "img/hogar.jpg", "img/humedad.jpg", "img/lavarropas.jpg", "img/mascotas.jpg", "img/ofertas.jpg", "img/parejas.jpg", "img/rafael.jpg", "img/tecnologia.jpg", "img/termica.jpg", "img/ventilador.jpg"];
+  "img/arbol.jpg", "img/bebes.jpg", "img/belleza.jpg", "img/canilla.jpg", "img/cena.jpg", "img/cerradura.jpg", "img/gas.jpg", "img/gotera.jpg", "img/hogar.jpg", "img/humedad.jpg", "img/lavarropas.jpg", "img/mascotas.jpg", "img/ofertas.jpg", "img/parejas.jpg", "img/rafael.jpg", "img/tecnico.jpg", "img/tecnologia.jpg", "img/termica.jpg", "img/ventilador.jpg"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", function (e) {

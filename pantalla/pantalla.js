@@ -41,7 +41,8 @@
     if (!v || v.fotos) return null;
     var caja = el("div", "visual"), n = 0;
     function sumar(padre, nodo) { nodo.style.setProperty("--i", n++); padre.appendChild(nodo); return nodo; }
-    if (v.chips) { var c = caja.appendChild(el("div", "chips")); v.chips.forEach(function (t) { sumar(c, el("span", "uno", t)); }); }
+    if (v.grilla) { var gr = caja.appendChild(el("ul", "lista grilla")); v.grilla.forEach(function (t) { sumar(gr, el("li", "uno", t)); }); }
+    else if (v.chips) { var c = caja.appendChild(el("div", "chips")); v.chips.forEach(function (t) { sumar(c, el("span", "uno", t)); }); }
     else if (v.lista) { var u = caja.appendChild(el("ul", "lista")); v.lista.forEach(function (t) { sumar(u, el("li", "uno", t)); }); }
     else if (v.chat) { var h = caja.appendChild(el("div", "chat")); v.chat.forEach(function (m) { sumar(h, el("div", "uno globo " + m[0], m[1])); }); }
     else if (v.cuenta) {
@@ -79,25 +80,45 @@
     return n;
   }
 
+  function dibujarQr(url, leyenda) {
+    var caja = el("div", "qr"), qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    caja.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+    caja.appendChild(el("small", "", leyenda));
+    return caja;
+  }
+  function codigo(url, leyenda, llamado) {
+    var w = el("div", "visual"); w.appendChild(el("div", "apunta", llamado)); w.appendChild(dibujarQr(url, leyenda));
+    return w;
+  }
+  // QR chico en una esquina, para que se pueda escanear sin esperar al final del aviso.
+  function fijo(a, n) {
+    if (!a.qrFijo) return;
+    n.classList.add("conqr");
+    var q = dibujarQr(a.url, a.qrFijo); q.classList.add("chico"); n.appendChild(q);
+  }
+
   function laminas(a) {
     var lista = [];
     var p = lamina(a, 0, "portada"), c0 = p.appendChild(el("div", "contenido"));
     c0.appendChild(palabras("h1", "titulo", a.portada.titulo, 0.5));
     c0.appendChild(el("p", "texto sube", a.portada.texto));
     var v0 = visual(a.portada.visual); if (v0) p.appendChild(v0); else p.classList.add("sola");
+    fijo(a, p);
     lista.push({ nodo: p, ms: tiempo(p, a.portada.seg) });
 
     a.pasos.forEach(function (s, i) {
       var n = lamina(a, i + 1, "paso");
       // Primero el problema solo, bien grande; a los 2,8 segundos aparece la solución.
       var g = n.appendChild(el("div", "gancho"));
-      g.appendChild(el("span", "etiqueta", "¿Te pasó?"));
+      g.appendChild(el("span", "etiqueta", s.etiqueta || "¿Te pasó?"));
       g.appendChild(palabras("div", "titulo", s.problema, 0.3));
       var c = n.appendChild(el("div", "contenido despues"));
       c.appendChild(el("p", "antes", s.problema));
-      c.appendChild(el("span", "etiqueta acento", "La solución"));
+      c.appendChild(el("span", "etiqueta acento", s.etiqueta2 || "La solución"));
       c.appendChild(el("p", "solucion", s.solucion));
-      var v = visual(s.visual); if (v) { v.classList.add("despues"); n.appendChild(v); } else n.classList.add("sola");
+      var v = s.qr ? codigo(s.qr.url, s.qr.leyenda, "📱 ¡Escaneá ahora!") : visual(s.visual);
+      if (v) { v.classList.add("despues"); n.appendChild(v); } else n.classList.add("sola");
+      if (!s.qr) fijo(a, n);
       lista.push({ nodo: n, ms: tiempo(n, s.seg) + 2800 });
     });
 
@@ -105,12 +126,7 @@
     c1.appendChild(palabras("h2", "titulo", a.cierre.titulo, 0.4));
     c1.appendChild(el("p", "texto sube", a.cierre.texto));
     c1.appendChild(el("div", "direccion sube", a.cierre.direccion));
-    var w = f.appendChild(el("div", "visual"));
-    w.appendChild(el("div", "apunta", "📱 ¡Escaneá ahora!"));
-    var caja = w.appendChild(el("div", "qr"));
-    var qr = qrcode(0, "M"); qr.addData(a.url); qr.make();
-    caja.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
-    caja.appendChild(el("small", "", a.cierre.leyendaQr));
+    f.appendChild(codigo(a.url, a.cierre.leyendaQr, "📱 ¡Escaneá ahora!"));
     lista.push({ nodo: f, ms: (a.cierre.seg || 13) * 1000 });
     return lista;
   }

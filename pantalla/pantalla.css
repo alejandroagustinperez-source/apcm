@@ -86,6 +86,18 @@ button{font:inherit;font-weight:800;border:0;border-radius:99px;background:#ffd2
 .qr small{display:block;font-size:3.4vmin;font-weight:800;margin-top:1.2vmin}
 .cierre .titulo{font-size:11vmin}
 .direccion{display:inline-block;margin-top:4vmin;font-size:4.6vmin;font-weight:900;background:var(--a);color:#111;text-shadow:none;border-radius:99px;padding:1.6vmin 3.6vmin;overflow-wrap:anywhere}
+/* QR chico fijo */
+.lamina.conqr{padding-right:34vmin;padding-right:calc(30vmin + max(3vw,env(safe-area-inset-right)));gap:3vw}
+.qr.chico{position:absolute;z-index:3;right:3vw;right:max(3vw,env(safe-area-inset-right));bottom:8vmin;padding:1.4vmin;border-radius:2.4vmin;animation:none!important;box-shadow:0 1vmin 3vmin rgba(0,0,0,.45)}
+.qr.chico svg{width:24vmin;height:24vmin}
+.qr.chico small{font-size:2.8vmin;margin-top:.4vmin}
+.lista.grilla{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin}
+.lista.grilla li{font-size:3.7vmin;padding:1.7vmin 2vmin;border-left-width:1.4vmin}
+.conqr .lista li{font-size:3.8vmin;padding:1.5vmin 2.4vmin}
+.conqr .lista.grilla li{font-size:3.3vmin;padding:1.5vmin 1.6vmin}
+.conqr .solucion{font-size:7vmin}
+.conqr .chips span{font-size:4vmin}
+@media (max-aspect-ratio:19/10){.conqr .lista.grilla li{font-size:2.8vmin;padding:.9vmin 1.2vmin}.conqr .lista.grilla{gap:1.1vmin}.qr.chico{bottom:6vmin}.qr.chico svg{width:21vmin;height:21vmin}}
 /* cortina entre avisos y apagado */
 #cortina{position:fixed;top:-5vmin;right:-5vmin;bottom:-5vmin;left:-5vmin;z-index:8;display:flex;align-items:center;justify-content:center;text-align:center;padding:10vmin;background:var(--a);color:#111;transform:translateX(105%);pointer-events:none}
 #cortina b{font-size:11vmin;line-height:1.05;font-weight:900}

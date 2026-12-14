@@ -5,7 +5,7 @@ window.FOTOS = {
   gustazo: ["arbol", "hogar", "tecnologia", "belleza", "ofertas", "ruleta", "parejas", "regalo", "bebes", "fitness", "mascotas", "arbol"],
   miquipu: ["", "", "", "", "", "", "", "", "", "", "", "", ""],
   selah: ["rafael", "rafael", "sv-rio", "sv-sinai", "cena", "sv-david", "sv-zarza", "sv-marrojo", "cena", "sv-rio", "rafael", "sv-sinai", "sv-marrojo", "rafael"],
-  apcm: ["tecnologia", "hogar", "belleza", "tecnologia", "hogar"],
+  apcm: ["tecnologia", "tecnologia", "belleza", "tecnologia", "hogar", "", "", "tecnologia", "", "hogar", "ap-trabajos", "", "belleza", "", "", ""],
   anunciate: ["", "", "", ""]
 };
 window.fotoDe = function (aviso, i) {

@@ -2,7 +2,7 @@
 // Desde /control/ se puede poner otra foto en cualquier lámina ("" = sin foto, fondo animado).
 window.FOTOS = {
   reparaciones: ["lavarropas", "canilla", "gas", "humedad", "ventilador", "gotera", "cerradura", "tecnico", "termica", "lavarropas"],
-  gustazo: ["arbol", "tecnologia", "parejas", "ofertas", "belleza", "mascotas"],
+  gustazo: ["arbol", "hogar", "tecnologia", "belleza", "ofertas", "ruleta", "parejas", "regalo", "bebes", "fitness", "mascotas", "arbol"],
   miquipu: ["", "", "", "", "", "", ""],
   selah: ["cena", "rafael", "cena", "rafael", "cena"],
   apcm: ["tecnologia", "hogar", "belleza", "tecnologia", "hogar"],

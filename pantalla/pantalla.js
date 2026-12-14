@@ -127,7 +127,7 @@
     c1.appendChild(palabras("h2", "titulo", a.cierre.titulo, 0.4));
     c1.appendChild(el("p", "texto sube", a.cierre.texto));
     c1.appendChild(el("div", "direccion sube", a.cierre.direccion));
-    f.appendChild(codigo(a.url, a.cierre.leyendaQr, "📱 ¡Escaneá ahora!"));
+    f.appendChild(codigo(a.url, a.cierre.leyendaQr, a.cierre.encabezado || "📱 ¡Escaneá ahora!"));
     lista.push({ nodo: f, ms: (a.cierre.seg || 13) * 1000 });
     return lista;
   }

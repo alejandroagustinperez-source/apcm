@@ -5,3 +5,9 @@
 - Bloqueo total: el celular recién restaurado de fábrica, sin cuentas, con depuración USB:
   `adb install pantalla-apcm.apk` y `adb shell dpm set-device-owner com.apcm.pantalla/.Administrador`
 - Datos en Supabase (proyecto quipu): `pantalla.sql` y `mando.sql`.
+
+## Música
+
+`musica.ogg` es una pieza original de 4 minutos que se repite (se genera con `componer-musica.py`,
+usando los sonidos libres FluidR3). Suena con todos los avisos; el volumen se cambia desde /control/.
+Con la app de Android hace falta la versión 1.1 o posterior.

@@ -57,9 +57,9 @@
   }
 
   function lista() {
-    Promise.all([db.from("rs_pantalla").select("*").order("orden"), db.from("rs_pantalla_estado").select("visto, vueltas").maybeSingle(), db.from("rs_pantalla_mando").select("encendida, liberar").maybeSingle()]).then(function (r) {
+    Promise.all([db.from("rs_pantalla").select("*").order("orden"), db.from("rs_pantalla_estado").select("visto, vueltas").maybeSingle(), db.from("rs_pantalla_mando").select("*").maybeSingle()]).then(function (r) {
       var avisos = r[0].data || [], estado = r[1].data, error = h("p", { class: "error" }, r[0].error ? "No pude cargar: " + r[0].error.message : "");
-      var mando = r[2].data || { encendida: true, liberar: false };
+      var mando = r[2].data || { encendida: true, liberar: false, volumen: 60 };
       function aplicar(q) { q.then(function (x) { if (x.error) error.textContent = x.error.message; else lista(); }); }
       function mover(i, p) {
         var l = avisos.slice(), t = l[i]; l[i] = l[i + p]; l[i + p] = t;
@@ -71,6 +71,10 @@
           h("h2", {}, mando.encendida ? "🟢 Pantalla encendida" : "⚫ Pantalla apagada"),
           boton(mando.encendida ? "Apagar la pantalla" : "Encender la pantalla", function () { aplicar(db.from("rs_pantalla_mando").update({ encendida: !mando.encendida }).eq("id", 1)); }, "grande " + (mando.encendida ? "" : "principal")),
           h("p", { class: "suave" }, "Tarda hasta 30 segundos y el celular del auto necesita internet."),
+          h("p", {}, "Música: " + (mando.volumen === 0 ? "apagada" : "volumen " + (mando.volumen <= 40 ? "bajo" : mando.volumen <= 75 ? "medio" : "alto"))),
+          h("div", { class: "volumen" }, [["🔇 Sin música", 0], ["Bajo", 35], ["Medio", 60], ["Alto", 90]].map(function (o) {
+            return boton(o[0], function () { aplicar(db.from("rs_pantalla_mando").update({ volumen: o[1] }).eq("id", 1)); }, mando.volumen === o[1] ? "principal" : "");
+          })),
           boton(mando.liberar ? "Volver a bloquear el celular" : "Desbloquear el celular (para hacerle cambios)", function () {
             if (mando.liberar || confirm("El celular del auto va a quedar desbloqueado y cualquiera lo va a poder usar. ¿Seguir?")) aplicar(db.from("rs_pantalla_mando").update({ liberar: !mando.liberar }).eq("id", 1));
           }),

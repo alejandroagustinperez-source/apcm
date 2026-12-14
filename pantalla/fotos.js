@@ -6,7 +6,8 @@ window.FOTOS = {
   miquipu: ["", "", "", "", "", "", "", "", "", "", "", "", ""],
   selah: ["rafael", "rafael", "sv-rio", "sv-sinai", "cena", "sv-david", "sv-zarza", "sv-marrojo", "cena", "sv-rio", "rafael", "sv-sinai", "sv-marrojo", "rafael"],
   apcm: ["tecnologia", "tecnologia", "belleza", "tecnologia", "hogar", "", "", "tecnologia", "", "hogar", "ap-trabajos", "", "belleza", "", "", ""],
-  anunciate: ["", "", "", ""]
+  shammah: ["sh-f1", "sh-f5", "sh-f1", "sh-f3", "sh-f1", "sh-f4", "sh-f3", "sh-f6", "sh-f2", "sh-f5", "sh-f1", "sh-f4", "sh-f2", "sh-f3", "sh-f6", "sh-f2"],
+  anunciate: ["", "", "tecnologia", "", ""]
 };
 window.fotoDe = function (aviso, i) {
   var d = i === 0 ? aviso.portada : i > aviso.pasos.length ? aviso.cierre : aviso.pasos[i - 1];

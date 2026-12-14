@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.PowerManager;
@@ -51,6 +52,7 @@ public class Principal extends Activity {
     ajustes.setJavaScriptEnabled(true);
     ajustes.setDomStorageEnabled(true);
     ajustes.setAllowFileAccess(false);
+    ajustes.setMediaPlaybackRequiresUserGesture(false); // la música arranca sola
     web.addJavascriptInterface(new Puente(), "AndroidQuiosco");
     web.setWebViewClient(new WebViewClient() {
       @Override
@@ -193,6 +195,18 @@ public class Principal extends Activity {
           aplicarBloqueo();
         }
       });
+    }
+
+    /** Volumen de la música (0 a 100). Con el celular bloqueado los botones no andan: se maneja desde el tablero. */
+    @JavascriptInterface
+    public void volumen(final int porciento) {
+      AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+      int maximo = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+      try {
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(maximo * Math.max(0, Math.min(100, porciento)) / 100f), 0);
+      } catch (SecurityException noMolestar) {
+        // Con "No molestar" activado Android puede negar el cambio.
+      }
     }
 
     @JavascriptInterface

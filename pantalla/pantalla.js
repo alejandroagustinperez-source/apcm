@@ -189,10 +189,31 @@
   function detener() { if (!pausado) { transcurrido += Date.now() - inicio; pausado = true; } }
   function reanudar() { if (pausado) { inicio = Date.now(); pausado = false; } }
 
+  // Música de fondo (compuesta para la pantalla, ver componer-musica.py): suena en continuo
+  // con todos los avisos. El volumen se maneja desde el tablero; 0 es sin música.
+  var musica = new Audio(), volumen = 60, pidiendo = false;
+  musica.loop = true;
+  try { var guardado = parseInt(localStorage.getItem("pantalla_volumen"), 10); if (guardado >= 0 && guardado <= 100) volumen = guardado; } catch (e) {}
+  function cargarMusica() {
+    if (musica.src || pidiendo) return;
+    pidiendo = true;
+    fetch("musica.ogg").then(function (r) { if (!r.ok) throw r.status; return r.blob(); })
+      .then(function (b) { musica.src = URL.createObjectURL(b); sonar(); })
+      .catch(function () {}).then(function () { pidiendo = false; });
+  }
+  function sonar() {
+    if (app && app.volumen) { app.volumen(volumen); musica.volume = 1; } else musica.volume = volumen / 100;
+    var callar = !corriendo || apagada || volumen === 0 || document.visibilityState !== "visible";
+    if (callar) return musica.pause();
+    if (!musica.src) return cargarMusica();
+    if (musica.paused) { var p = musica.play(); if (p) p.catch(function () {}); }
+  }
+
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { bloqueo = l; }).catch(function () {}); }
   document.addEventListener("visibilitychange", function () {
     if (!corriendo) return;
     if (document.visibilityState === "visible") { despierta(); reanudar(); actualizar(); } else detener();
+    sonar();
   });
 
   function empezar(completa) {
@@ -200,6 +221,7 @@
     despierta();
     if (corriendo) return;
     $("inicio").style.display = "none"; corriendo = true;
+    sonar();
     // Espera la lista como mucho 4 segundos; sin señal arranca con la guardada.
     Promise.race([traer(), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () {
       cargarAviso(0);
@@ -229,15 +251,21 @@
     document.body.classList.toggle("apagada", si);
     if (app && app.brillo) app.brillo(!si);
     if (si) detener(); else reanudar();
+    sonar();
   }
   function mando() {
     if (!instalada) return;
-    fetch(API + "rs_pantalla_mando?select=encendida,liberar&id=eq.1", { headers: { apikey: CLAVE }, cache: "no-store" })
+    fetch(API + "rs_pantalla_mando?select=*&id=eq.1", { headers: { apikey: CLAVE }, cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (f) {
         if (!f[0]) return;
         if (app && app.quiosco) app.quiosco(!f[0].liberar);
         if (apagada === f[0].encendida) poner(!f[0].encendida);
+        if (typeof f[0].volumen === "number" && f[0].volumen !== volumen) {
+          volumen = f[0].volumen;
+          try { localStorage.setItem("pantalla_volumen", String(volumen)); } catch (e) {}
+        }
+        sonar(); // si algo la frenó, vuelve a sonar sola
       }).catch(function () {});
   }
   $("empezar").addEventListener("click", function () { trabar(); empezar(true); });

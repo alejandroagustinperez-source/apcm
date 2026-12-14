@@ -29,3 +29,5 @@ form{display:flex;flex-direction:column;gap:14px}
 .mando{border-top:4px solid #1d8a4a}.mando.off{border-top-color:#333}
 .btn.grande{font-size:1.15rem;padding:16px}
 .fotos label{flex:1;min-width:180px}
+.volumen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.volumen .btn{flex:1 1 90px}

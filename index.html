@@ -311,7 +311,9 @@ section{padding:90px 24px;position:relative}
 .pain-card p{font-family:var(--fn);font-weight:400;font-size:13px;color:#AAA;line-height:1.8}
 /* SERVICES */
 .services{background:#070707;background-image:radial-gradient(circle,rgba(201,168,76,.035) 1px,transparent 1px);background-size:28px 28px}
-.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
+.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+@media(max-width:1100px) and (min-width:769px){.services-grid{grid-template-columns:repeat(2,1fr)}}
+.service-wa{display:inline-block;margin-top:18px;font-family:var(--fn);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--g1);text-decoration:none;border:1px solid var(--g1);border-radius:2px;padding:10px 16px}
 .service-card{
   background:var(--b3);border:1px solid rgba(201,168,76,.12);border-radius:4px;
   padding:36px 28px;transition:all .35s;position:relative;
@@ -757,7 +759,7 @@ footer{background:#050505;border-top:1px solid rgba(201,168,76,.08);padding:44px
           <div class="about-stat-lbl">Marcas gestionadas</div>
         </div>
         <div>
-          <div class="about-stat-num">3</div>
+          <div class="about-stat-num">4</div>
           <div class="about-stat-lbl">Servicios especializados</div>
         </div>
       </div>
@@ -860,6 +862,18 @@ footer{background:#050505;border-top:1px solid rgba(201,168,76,.08);padding:44px
           <li>Retargeting y conversión</li>
           <li>Campañas de ventas directas</li>
         </ul>
+      </div>
+      <div class="service-card reveal reveal-d3">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/><polygon points="10 7 15 10 10 13 10 7"/></svg>
+        <h3>Publicidad en el auto</h3>
+        <div class="service-divider"></div>
+        <ul>
+          <li>Tu aviso en una pantalla que ven los pasajeros de Uber</li>
+          <li>El problema que resolvés y tu solución</li>
+          <li>Tu código QR para que te contacten</li>
+          <li>Se muestra solo y sin sonido</li>
+        </ul>
+        <a class="service-wa" href="https://wa.me/5492665066606?text=Hola%20Alejandro%2C%20quiero%20anunciar%20en%20la%20pantalla%20del%20auto" target="_blank" rel="noopener">Quiero anunciar</a>
       </div>
     </div>
   </div>
@@ -1329,6 +1343,7 @@ footer{background:#050505;border-top:1px solid rgba(201,168,76,.08);padding:44px
             <option value="web">Página Web</option>
             <option value="flyers">Flyers &amp; Reels</option>
             <option value="ads">Campañas Meta Ads</option>
+            <option value="publicidad en el auto">Publicidad en el auto (pasajeros de Uber)</option>
             <option value="gestion">Gestión completa de redes</option>
             <option value="todo">Todo</option>
           </select>

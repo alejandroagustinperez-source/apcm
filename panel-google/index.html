@@ -86,7 +86,7 @@ h2.sec{font-size:clamp(26px,6vw,32px);color:var(--gold2);margin:0 0 2px}
 <body>
 <div id="lock"><form id="f"><h1>Panel privado</h1><p>Entrá con la misma contraseña del tablero de la pantalla del auto.</p><p id="ult"></p><input type="email" autocomplete="username" value="alejandro.agustin.perez@gmail.com" hidden><input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" autofocus><button class="go">Entrar</button><div id="err"></div></form></div>
 <div id="app" class="wrap">
-<header class="top"><div><h1>Google Search</h1><small id="sub"></small><small id="hasta"></small></div><button class="out" id="salir">Salir</button></header>
+<header class="top"><div><h1>Mis páginas</h1><small id="sub"></small><small id="hasta"></small></div><button class="out" id="salir">Salir</button></header>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 </div>
@@ -138,10 +138,26 @@ const COLS=n=>[{h:n},{h:'Clics'},{h:'Impr.',cls:'w'},{h:'CTR',cls:'hm'},{h:'Pos.
 const rowCell=(show,bar)=>(a,mx)=>`<td>${show(a)}</td><td class="n bar" style="--w:${bar?Math.round((a[1]||0)/mx*100):0}%"><span>${fm(a[1])}</span></td><td class="n w">${fm(a[2])}</td><td class="n hm">${f1(a[3])}%</td><td class="n hm">${f1(a[4])}</td>`;
 
 function tabs(){
-  $('tabs').innerHTML=[['R','Resumen'],...D.sitios.map((s,i)=>[String(i),SHORT(s.nombre)])].map(([k,t])=>`<button data-k="${k}" class="${k===cur?'on':''}">${t}</button>`).join('');
+  $('tabs').innerHTML=[['R','Resumen'],['V','Visitas'],...D.sitios.map((s,i)=>[String(i),SHORT(s.nombre)])].map(([k,t])=>`<button data-k="${k}" class="${k===cur?'on':''}">${t}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;tabs();view();window.scrollTo({top:0})});
 }
-function view(){Object.values(charts).forEach(c=>c.destroy());charts={};cur==='R'?resumen():sitio(D.sitios[+cur])}
+function view(){Object.values(charts).forEach(c=>c.destroy());charts={};cur==='R'?resumen():cur==='V'?visitas():sitio(D.sitios[+cur])}
+
+// Visitas reales según Microsoft Clarity (últimos 30 días), vengan de Google o de cualquier otro lado.
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function visitas(){
+  const V=D.visitas||[];
+  const con=V.filter(v=>!v.noLeido&&!v.sinDatos);
+  const lista=(t,f)=>f&&f.length?`<div class="box"><h3>${t}</h3><table><tbody>${f.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fm(r[1])}</td></tr>`).join('')}</tbody></table></div>`:'';
+  $('main').innerHTML=`<div class="stack">
+  <div class="box"><h3>Visitas <small>Microsoft Clarity · últimos 30 días</small></h3>
+  <table><thead><tr><th>Sitio</th><th class="n">Visitas</th><th class="n">Personas</th><th class="n">Leen</th></tr></thead><tbody>${V.map(v=>`<tr><td>${esc(v.nombre)}</td>${v.noLeido?'<td class="n" colspan="2">sin leer</td><td class="n"></td>':v.sinDatos?'<td class="n">0</td><td class="n">0</td><td class="n">–</td>':`<td class="n">${fm(v.sesiones)}</td><td class="n">${fm(v.usuarios)}</td><td class="n">${f1(v.scroll)}%</td>`}</tr>`).join('')}</tbody></table>
+  <p class="note" style="margin:10px 0 0">Incluye a quienes llegan desde Google, redes, WhatsApp o un código QR. «Leen» es cuánto bajan en la página. Un sitio recién agregado puede tardar unas horas en mostrar datos.</p></div>
+  ${con.map(v=>`<div><h2 class="sec">${esc(v.nombre)}</h2><div class="note">${fm(v.sesiones)} visitas · ${f1(v.paginas)} páginas por visita · bajan el ${f1(v.scroll)}% · tiempo activo ${esc(v.tiempo)}<br>Toques que no hacen nada: ${f1(v.fallidos)}% · entran y vuelven atrás: ${f1(v.rapidos)}%</div></div>
+  <div class="two">${lista('De dónde llegan',v.origenes)}${lista('Con qué navegan',v.navegadores)}</div>
+  ${lista('Páginas más vistas',(v.top||[]).map(r=>[r[0].replace(/^https?:\/\//,''),r[1]]))}`).join('')}
+  </div>`;
+}
 
 function resumen(){
   const S=D.sitios;

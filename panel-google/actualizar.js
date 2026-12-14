@@ -1,6 +1,7 @@
 // Arma datos.json (cifrado) con las tablas leídas de Search Console con extraer.js.
 // Toma las líneas GSCDATA| del registro de la sesión:  node actualizar.js [registro.jsonl]
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), os = require("os");
+const clarity = require("./clarity.js");
 
 const SITIOS = [
   ["AP Community Manager", "https://ap-cm.vercel.app/"],
@@ -22,15 +23,19 @@ function registro() {
   return todos.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 }
 
-const leidas = {};
+const leidas = {}, vistas = {};
 function revisar(v, hora) {
   if (typeof v === "string") {
+    if (v.includes("clarity.microsoft.com/projects/view/")) {
+      const c = clarity.leer(v);
+      if (c && Date.now() - hora < 6 * 3600e3) vistas[c.id] = c;
+    }
     for (const m of v.matchAll(/GSCDATA\|([a-z0-9.-]+)\|(date|query|page|country|device)\|(\d+)§([\s\S]*?)§FIN/g))
       leidas[m[1] + "|" + m[2]] = { total: Number(m[3]), filas: m[4], hora };
   } else if (v && typeof v === "object") Object.values(v).forEach((x) => revisar(x, hora));
 }
 for (const linea of fs.readFileSync(registro(), "utf8").split("\n")) {
-  if (!linea.includes("GSCDATA|")) continue;
+  if (!linea.includes("GSCDATA|") && !linea.includes("clarity.microsoft.com/projects/view/")) continue;
   const j = JSON.parse(linea);
   revisar(j, Date.parse(j.timestamp));
 }
@@ -73,11 +78,16 @@ for (const s of sitios) {
   if (!s.dias.length) s.dias = [[hasta, 0, 0]];
 }
 
+const visitas = Object.entries(clarity.PROYECTOS).map(([id, nombre]) => ({ nombre, ...(vistas[id] || { id, noLeido: true }) }));
+const sinLeer = visitas.filter((v) => v.noLeido).map((v) => v.nombre);
+if (sinLeer.length) console.warn("Atención: no se leyó Clarity de", sinLeer.join(", "));
+
 const actualizado = new Date().toISOString();
 const clave = crypto.randomBytes(32), iv = crypto.randomBytes(12);
 const cifra = crypto.createCipheriv("aes-256-gcm", clave, iv);
-const datos = Buffer.concat([cifra.update(JSON.stringify({ actualizado, hasta, sitios }), "utf8"), cifra.final(), cifra.getAuthTag()]);
+const datos = Buffer.concat([cifra.update(JSON.stringify({ actualizado, hasta, sitios, visitas }), "utf8"), cifra.final(), cifra.getAuthTag()]);
 const llave = crypto.publicEncrypt({ key: fs.readFileSync(path.join(__dirname, "llave-publica.pem")), padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" }, clave);
 fs.writeFileSync(path.join(__dirname, "datos.json"), JSON.stringify({ actualizado, hasta, llave: llave.toString("base64"), iv: iv.toString("base64"), datos: datos.toString("base64") }));
 for (const s of sitios) console.log(s.nombre.padEnd(28), "clics", s.dias.reduce((a, d) => a + d[1], 0), "impresiones", s.dias.reduce((a, d) => a + d[2], 0), "consultas", s.consultas.length, "páginas", s.paginas.length);
+for (const v of visitas) console.log("Clarity", v.nombre.padEnd(24), v.noLeido ? "sin leer" : v.sinDatos ? "sin visitas todavía" : `${v.sesiones} sesiones, ${v.usuarios} personas, ${v.origenes.length} orígenes, ${v.navegadores.length} navegadores, ${v.top.length} páginas`);
 console.log("Listo. Datos de Google hasta", hasta);

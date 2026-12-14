@@ -3,7 +3,7 @@
 window.FOTOS = {
   reparaciones: ["lavarropas", "canilla", "gas", "humedad", "ventilador", "gotera", "cerradura", "tecnico", "termica", "lavarropas"],
   gustazo: ["arbol", "hogar", "tecnologia", "belleza", "ofertas", "ruleta", "parejas", "regalo", "bebes", "fitness", "mascotas", "arbol"],
-  miquipu: ["", "", "", "", "", "", ""],
+  miquipu: ["", "", "", "", "", "", "", "", "", "", "", "", ""],
   selah: ["cena", "rafael", "cena", "rafael", "cena"],
   apcm: ["tecnologia", "hogar", "belleza", "tecnologia", "hogar"],
   anunciate: ["", "", "", ""]

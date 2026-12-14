@@ -41,7 +41,8 @@
     if (!v || v.fotos) return null;
     var caja = el("div", "visual"), n = 0;
     function sumar(padre, nodo) { nodo.style.setProperty("--i", n++); padre.appendChild(nodo); return nodo; }
-    if (v.grilla) { var gr = caja.appendChild(el("ul", "lista grilla")); v.grilla.forEach(function (t) { sumar(gr, el("li", "uno", t)); }); }
+    if (v.celu) { var tel = caja.appendChild(el("img", "celu uno")); tel.src = v.celu; tel.alt = ""; }
+    else if (v.grilla) { var gr = caja.appendChild(el("ul", "lista grilla")); v.grilla.forEach(function (t) { sumar(gr, el("li", "uno", t)); }); }
     else if (v.chips) { var c = caja.appendChild(el("div", "chips")); v.chips.forEach(function (t) { sumar(c, el("span", "uno", t)); }); }
     else if (v.lista) { var u = caja.appendChild(el("ul", "lista")); v.lista.forEach(function (t) { sumar(u, el("li", "uno", t)); }); }
     else if (v.chat) { var h = caja.appendChild(el("div", "chat")); v.chat.forEach(function (m) { sumar(h, el("div", "uno globo " + m[0], m[1])); }); }

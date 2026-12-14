@@ -26,3 +26,6 @@ form{display:flex;flex-direction:column;gap:14px}
 .fotos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
 .guardar{position:sticky;bottom:0;background:#fff;border:1px solid #e4e1ee;border-radius:14px;padding:12px;display:flex;gap:8px}
 .ingreso{max-width:380px;width:100%;margin:10vh auto 0}
+.mando{border-top:4px solid #1d8a4a}.mando.off{border-top-color:#333}
+.btn.grande{font-size:1.15rem;padding:16px}
+.fotos label{flex:1;min-width:180px}

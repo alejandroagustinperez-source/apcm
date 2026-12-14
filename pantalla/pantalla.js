@@ -38,60 +38,91 @@
   }
 
   function visual(v) {
-    var caja = el("div", "visual entra d3");
-    if (!v) return caja;
-    if (v.chips) { var c = caja.appendChild(el("div", "chips")); v.chips.forEach(function (t) { c.appendChild(el("span", "", t)); }); }
-    else if (v.lista) { var u = caja.appendChild(el("ul", "lista")); v.lista.forEach(function (t) { u.appendChild(el("li", "", t)); }); }
-    else if (v.chat) { var h = caja.appendChild(el("div", "tarjeta chat")); v.chat.forEach(function (m) { h.appendChild(el("div", "globo " + m[0], m[1])); }); }
+    if (!v || v.fotos) return null;
+    var caja = el("div", "visual"), n = 0;
+    function sumar(padre, nodo) { nodo.style.setProperty("--i", n++); padre.appendChild(nodo); return nodo; }
+    if (v.chips) { var c = caja.appendChild(el("div", "chips")); v.chips.forEach(function (t) { sumar(c, el("span", "uno", t)); }); }
+    else if (v.lista) { var u = caja.appendChild(el("ul", "lista")); v.lista.forEach(function (t) { sumar(u, el("li", "uno", t)); }); }
+    else if (v.chat) { var h = caja.appendChild(el("div", "chat")); v.chat.forEach(function (m) { sumar(h, el("div", "uno globo " + m[0], m[1])); }); }
     else if (v.cuenta) {
       var q = caja.appendChild(el("div", "tarjeta cuenta")); q.appendChild(el("h3", "", v.cuenta.titulo));
       v.cuenta.filas.concat([v.cuenta.total]).forEach(function (f, i) {
-        var r = q.appendChild(el("div", i === v.cuenta.filas.length ? "total" : "")); r.appendChild(el("span", "", f[0])); r.appendChild(el("span", "", f[1]));
+        var r = sumar(q, el("div", "uno" + (i === v.cuenta.filas.length ? " total" : ""))); r.appendChild(el("span", "", f[0])); r.appendChild(el("span", "", f[1]));
       });
     }
-    else if (v.fotos) { var g = caja.appendChild(el("div", "fotos")); v.fotos.forEach(function (s) { var i = g.appendChild(el("img")); i.src = s; i.alt = ""; }); }
-    else if (v.grande) { var b = caja.appendChild(el("div", "grande")); b.appendChild(el("b", "", v.grande)); b.appendChild(el("span", "", v.bajo || "")); }
+    else if (v.grande) { var b = caja.appendChild(el("div", "grande uno")); b.appendChild(el("b", "", v.grande)); b.appendChild(el("span", "", v.bajo || "")); }
     return caja;
   }
 
-  // Tiempo para leer: 3,5 s de arranque más 0,4 s por palabra, entre 8 y 18 segundos.
+  // Texto grande que entra palabra por palabra.
+  function palabras(etiqueta, clase, texto, desde) {
+    var n = el(etiqueta, clase + " palabras");
+    String(texto || "").split(/\s+/).forEach(function (w, i) { var s = el("span", "", w); s.style.animationDelay = ((desde || 0) + i * 0.09) + "s"; n.appendChild(s); n.appendChild(document.createTextNode(" ")); });
+    return n;
+  }
+
+  // Tiempo para leer: 3 s de arranque más 0,35 s por palabra, entre 7 y 15 segundos.
   function tiempo(nodo, fijo) {
     if (fijo) return fijo * 1000;
-    var palabras = 0;
-    nodo.querySelectorAll("p,.titulo,.globo,.cuenta span,li,.chips span,.grande b,.grande span").forEach(function (n) { palabras += n.textContent.trim().split(/\s+/).length; });
-    return Math.min(18, Math.max(8, 3.5 + palabras * 0.4)) * 1000;
+    var cuantas = 0;
+    nodo.querySelectorAll(".contenido p,.titulo,.globo,.cuenta span,li,.chips span,.grande b,.grande span").forEach(function (n) { cuantas += n.textContent.trim().split(/\s+/).length; });
+    return Math.min(15, Math.max(7, 3 + cuantas * 0.35)) * 1000;
+  }
+
+  // Cada lámina: foto a pantalla completa en movimiento (o fondo animado) y el texto encima.
+  function lamina(a, i, clase) {
+    var n = el("section", "lamina " + clase), f = window.fotoDe(a, i);
+    var fondo = n.appendChild(el("div", "fondo" + (f ? "" : " sinfoto") + " m" + (i % 4)));
+    if (f) { var img = fondo.appendChild(el("img")); img.alt = ""; img.src = f; }
+    else { fondo.appendChild(el("div", "ruta")); for (var k = 0; k < 6; k++) fondo.appendChild(el("i", "luz l" + k)); }
+    n.appendChild(el("div", "velo"));
+    return n;
   }
 
   function laminas(a) {
     var lista = [];
-    var p = el("section", "lamina portada" + (a.portada.visual ? "" : " sola"));
-    var izq = p.appendChild(el("div"));
-    izq.appendChild(el("h1", "titulo entra", a.portada.titulo));
-    izq.appendChild(el("p", "texto entra d1", a.portada.texto));
-    p.appendChild(visual(a.portada.visual));
+    var p = lamina(a, 0, "portada"), c0 = p.appendChild(el("div", "contenido"));
+    c0.appendChild(palabras("h1", "titulo", a.portada.titulo, 0.5));
+    c0.appendChild(el("p", "texto sube", a.portada.texto));
+    var v0 = visual(a.portada.visual); if (v0) p.appendChild(v0); else p.classList.add("sola");
     lista.push({ nodo: p, ms: tiempo(p, a.portada.seg) });
 
-    a.pasos.forEach(function (s) {
-      var n = el("section", "lamina paso" + (s.visual ? "" : " sola")), t = n.appendChild(el("div"));
-      var pr = t.appendChild(el("div", "problema entra")); pr.appendChild(el("span", "etiqueta", "El problema")); pr.appendChild(el("p", "", s.problema));
-      var so = t.appendChild(el("div", "solucion entra d2")); so.appendChild(el("span", "etiqueta", "La solución")); so.appendChild(el("p", "", s.solucion));
-      n.appendChild(visual(s.visual));
-      lista.push({ nodo: n, ms: tiempo(n, s.seg) });
+    a.pasos.forEach(function (s, i) {
+      var n = lamina(a, i + 1, "paso");
+      // Primero el problema solo, bien grande; a los 2,8 segundos aparece la solución.
+      var g = n.appendChild(el("div", "gancho"));
+      g.appendChild(el("span", "etiqueta", "¿Te pasó?"));
+      g.appendChild(palabras("div", "titulo", s.problema, 0.3));
+      var c = n.appendChild(el("div", "contenido despues"));
+      c.appendChild(el("p", "antes", s.problema));
+      c.appendChild(el("span", "etiqueta acento", "La solución"));
+      c.appendChild(el("p", "solucion", s.solucion));
+      var v = visual(s.visual); if (v) { v.classList.add("despues"); n.appendChild(v); } else n.classList.add("sola");
+      lista.push({ nodo: n, ms: tiempo(n, s.seg) + 2800 });
     });
 
-    var f = el("section", "lamina cierre"), c = f.appendChild(el("div"));
-    c.appendChild(el("h2", "titulo entra", a.cierre.titulo));
-    c.appendChild(el("p", "texto entra d1", a.cierre.texto));
-    c.appendChild(el("div", "direccion entra d1", a.cierre.direccion));
-    var w = f.appendChild(el("div", "visual entra d3")), caja = w.appendChild(el("div", "qr"));
+    var f = lamina(a, a.pasos.length + 1, "cierre"), c1 = f.appendChild(el("div", "contenido"));
+    c1.appendChild(palabras("h2", "titulo", a.cierre.titulo, 0.4));
+    c1.appendChild(el("p", "texto sube", a.cierre.texto));
+    c1.appendChild(el("div", "direccion sube", a.cierre.direccion));
+    var w = f.appendChild(el("div", "visual"));
+    w.appendChild(el("div", "apunta", "📱 ¡Escaneá ahora!"));
+    var caja = w.appendChild(el("div", "qr"));
     var qr = qrcode(0, "M"); qr.addData(a.url); qr.make();
     caja.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
     caja.appendChild(el("small", "", a.cierre.leyendaQr));
-    lista.push({ nodo: f, ms: (a.cierre.seg || 14) * 1000 });
+    lista.push({ nodo: f, ms: (a.cierre.seg || 13) * 1000 });
     return lista;
   }
 
-  var instalada = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  // Cortina de color con el nombre del negocio entre un aviso y el siguiente.
+  function cortina(nombre) {
+    var c = $("cortina"); c.textContent = ""; c.appendChild(el("b", "", nombre));
+    c.classList.remove("pasa"); void c.offsetWidth; c.classList.add("pasa");
+  }
+
+  var app = window.AndroidQuiosco || null; // puente con la app de Android
+  var instalada = !!app || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
   var avisos = [], iA = 0, actual = "", actuales = [], iL = 0, inicio = 0, transcurrido = 0, pausado = false, corriendo = false, bloqueo = null;
 
   function leer() { try { return JSON.parse(localStorage.getItem("pantalla_vueltas") || "{}"); } catch (e) { return {}; } }
@@ -109,6 +140,7 @@
     iA = i % avisos.length;
     var a = avisos[iA];
     actual = a.id;
+    cortina(a.marca);
     var r = document.documentElement.style;
     r.setProperty("--c1", a.tema[0]); r.setProperty("--c2", a.tema[1]); r.setProperty("--a", a.tema[2]);
     $("marca").textContent = a.marca;
@@ -155,6 +187,9 @@
     Promise.race([traer(), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () {
       cargarAviso(0);
       setInterval(reloj, 100);
+      if (apagada && instalada) poner(true);
+      mando();
+      setInterval(mando, 30 * 1000);
       latido();
       setInterval(actualizar, 2 * 60 * 1000);
     });
@@ -166,6 +201,28 @@
     fetch(API + "rpc/rs_pantalla_latido", { method: "POST", headers: { apikey: CLAVE, "Content-Type": "application/json" }, body: JSON.stringify({ p_vueltas: leer() }) }).catch(function () {});
   }
   function actualizar() { traer(); latido(); }
+
+  // Encendido y apagado desde /control/. "Apagada" es pantalla negra, sin brillo.
+  var apagada = false;
+  try { apagada = localStorage.getItem("pantalla_apagada") === "1"; } catch (e) {}
+  function poner(si) {
+    apagada = si;
+    try { localStorage.setItem("pantalla_apagada", si ? "1" : "0"); } catch (e) {}
+    $("negro").classList.toggle("on", si);
+    document.body.classList.toggle("apagada", si);
+    if (app && app.brillo) app.brillo(!si);
+    if (si) detener(); else reanudar();
+  }
+  function mando() {
+    if (!instalada) return;
+    fetch(API + "rs_pantalla_mando?select=encendida,liberar&id=eq.1", { headers: { apikey: CLAVE }, cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (f) {
+        if (!f[0]) return;
+        if (app && app.quiosco) app.quiosco(!f[0].liberar);
+        if (apagada === f[0].encendida) poner(!f[0].encendida);
+      }).catch(function () {});
+  }
   $("empezar").addEventListener("click", function () { trabar(); empezar(true); });
 
   // El pasajero no puede hacer nada: todo se maneja desde el tablero.

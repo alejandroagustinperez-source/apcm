@@ -57,8 +57,9 @@
   }
 
   function lista() {
-    Promise.all([db.from("rs_pantalla").select("*").order("orden"), db.from("rs_pantalla_estado").select("visto, vueltas").maybeSingle()]).then(function (r) {
+    Promise.all([db.from("rs_pantalla").select("*").order("orden"), db.from("rs_pantalla_estado").select("visto, vueltas").maybeSingle(), db.from("rs_pantalla_mando").select("encendida, liberar").maybeSingle()]).then(function (r) {
       var avisos = r[0].data || [], estado = r[1].data, error = h("p", { class: "error" }, r[0].error ? "No pude cargar: " + r[0].error.message : "");
+      var mando = r[2].data || { encendida: true, liberar: false };
       function aplicar(q) { q.then(function (x) { if (x.error) error.textContent = x.error.message; else lista(); }); }
       function mover(i, p) {
         var l = avisos.slice(), t = l[i]; l[i] = l[i + p]; l[i + p] = t;
@@ -66,6 +67,14 @@
       }
       pintar(
         h("header", {}, h("div", {}, h("h1", {}, "Publicidad del auto"), h("p", {}, "AP Community Manager")), h("div", { class: "fila" }, boton("Cambiar contraseña", cambiarClave), boton("Salir", function () { db.auth.signOut().then(ingreso); }))),
+        h("section", { class: "panel mando " + (mando.encendida ? "on" : "off") },
+          h("h2", {}, mando.encendida ? "🟢 Pantalla encendida" : "⚫ Pantalla apagada"),
+          boton(mando.encendida ? "Apagar la pantalla" : "Encender la pantalla", function () { aplicar(db.from("rs_pantalla_mando").update({ encendida: !mando.encendida }).eq("id", 1)); }, "grande " + (mando.encendida ? "" : "principal")),
+          h("p", { class: "suave" }, "Tarda hasta 30 segundos y el celular del auto necesita internet."),
+          boton(mando.liberar ? "Volver a bloquear el celular" : "Desbloquear el celular (para hacerle cambios)", function () {
+            if (mando.liberar || confirm("El celular del auto va a quedar desbloqueado y cualquiera lo va a poder usar. ¿Seguir?")) aplicar(db.from("rs_pantalla_mando").update({ liberar: !mando.liberar }).eq("id", 1));
+          }),
+          mando.liberar ? h("p", { class: "error" }, "El celular del auto está desbloqueado.") : null),
         h("section", { class: "panel" },
           h("p", {}, estado ? "Última conexión de la pantalla: " : "La pantalla todavía no se conectó.", estado ? h("strong", {}, hace(estado.visto)) : null),
           h("p", { class: "suave" }, "Lo que cambies acá la pantalla lo toma sola en un par de minutos, si tiene internet."),
@@ -94,10 +103,10 @@
   // Achica la foto en el celular antes de guardarla, así la pantalla la baja rápido.
   function achicar(archivo) {
     return createImageBitmap(archivo).then(function (img) {
-      var k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      var k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL("image/jpeg", 0.78);
+      return c.toDataURL("image/jpeg", 0.72);
     });
   }
 
@@ -116,28 +125,35 @@
     var color = h.apply(null, ["select", { onchange: function () { d.tema = color.value.split(","); pintarBarra(); } }].concat(COLORES.map(function (c) { return h("option", { value: c[1].join() }, c[0]); })));
     color.value = d.tema.join(); pintarBarra();
 
-    var vista = h("div", { class: "fila fotos" });
-    function pintarFotos() {
-      vista.textContent = "";
-      var f = d.portada.visual && d.portada.visual.fotos;
-      if (!f) return;
-      f.forEach(function (s) { vista.append(h("img", { src: s.indexOf("data:") === 0 ? s : "/pantalla/" + s, alt: "" })); });
-      vista.append(boton("Quitar fotos", function () { delete d.portada.visual; pintarFotos(); }));
+    // Foto de fondo de cada lámina. Se fija la que tiene hoy para que no cambie al agregar o quitar problemas.
+    var todo = { id: a.id, portada: d.portada, pasos: d.pasos, cierre: d.cierre };
+    var actuales = [d.portada].concat(d.pasos, [d.cierre]).map(function (o, i) { return window.fotoDe(todo, i); });
+    [d.portada].concat(d.pasos, [d.cierre]).forEach(function (o, i) { o.foto = actuales[i]; });
+    function foto(obj) {
+      var caja = h("div", { class: "fila fotos" });
+      function pintarFoto() {
+        caja.textContent = "";
+        var f = obj.foto;
+        if (f) caja.append(h("img", { src: f.indexOf("data:") === 0 ? f : "/pantalla/" + f, alt: "" }));
+        var archivo = h("input", { type: "file", accept: "image/*", onchange: function () {
+          if (!archivo.files[0]) return;
+          achicar(archivo.files[0]).then(function (u) { obj.foto = u; pintarFoto(); }).catch(function () { error.textContent = "No pude leer esa foto. Probá con otra."; });
+        } });
+        caja.append(h("label", {}, f ? "Cambiar la foto de fondo" : "Foto de fondo (sin foto: fondo animado)", archivo));
+        if (f) caja.append(boton("Sin foto", function () { obj.foto = ""; pintarFoto(); }));
+      }
+      pintarFoto();
+      return caja;
     }
-    pintarFotos();
-    var archivo = h("input", { type: "file", accept: "image/*", onchange: function () {
-      if (!archivo.files[0]) return;
-      achicar(archivo.files[0]).then(function (u) { d.portada.visual = { fotos: [u] }; pintarFotos(); }).catch(function () { error.textContent = "No pude leer esa foto. Probá con otra."; });
-    } });
 
     var pasos = h("section", {});
     function pintarPasos() {
       pasos.textContent = ""; pasos.append(h("h3", {}, "2. Problemas y soluciones"));
       d.pasos.forEach(function (p, i) {
-        pasos.append(h("div", { class: "paso" }, campo("Problema " + (i + 1), p, "problema", 120, true, true), campo("Cómo lo soluciona", p, "solucion", 160, true, true),
+        pasos.append(h("div", { class: "paso" }, campo("Problema " + (i + 1), p, "problema", 120, true, true), campo("Cómo lo soluciona", p, "solucion", 160, true, true), foto(p),
           d.pasos.length > 1 ? h("div", {}, boton("Quitar este problema", function () { d.pasos.splice(i, 1); pintarPasos(); })) : null));
       });
-      pasos.append(h("div", {}, boton("+ Otro problema", function () { d.pasos.push({ problema: "", solucion: "" }); pintarPasos(); })));
+      pasos.append(h("div", {}, boton("+ Otro problema", function () { d.pasos.push({ problema: "", solucion: "", foto: "" }); pintarPasos(); })));
     }
     pintarPasos();
 
@@ -167,9 +183,9 @@
       db.from("rs_pantalla").upsert(a).then(function (r) { guardar.disabled = false; if (r.error) error.textContent = r.error.message; else { lista(); scrollTo(0, 0); } });
     } },
       h("section", {}, h("h2", {}, esNuevo ? "Nueva publicidad" : d.marca), h("div", { class: "campos" }, campo("Nombre del negocio", d, "marca", 40), h("label", {}, "Colores", color), fecha("Desde (opcional)", "desde"), fecha("Hasta (opcional)", "hasta")), barra),
-      h("section", {}, h("h3", {}, "1. Portada"), campo("Título grande", d.portada, "titulo", 60), campo("Texto de abajo", d.portada, "texto", 140, false, true), h("label", {}, "Foto (opcional)", archivo), vista),
+      h("section", {}, h("h3", {}, "1. Portada"), campo("Título grande", d.portada, "titulo", 60), campo("Texto de abajo", d.portada, "texto", 140, false, true), foto(d.portada)),
       pasos,
-      h("section", {}, h("h3", {}, "3. Cierre con código QR"), h("label", {}, "El QR lleva a", tipo), destino, campo("Título del cierre", d.cierre, "titulo", 40), campo("Texto", d.cierre, "texto", 100, false), campo("Texto debajo del QR", d.cierre, "leyendaQr", 40), campo("Dirección o teléfono que se lee", d.cierre, "direccion", 50, false)),
+      h("section", {}, h("h3", {}, "3. Cierre con código QR"), h("label", {}, "El QR lleva a", tipo), destino, campo("Título del cierre", d.cierre, "titulo", 40), campo("Texto", d.cierre, "texto", 100, false), campo("Texto debajo del QR", d.cierre, "leyendaQr", 40), campo("Dirección o teléfono que se lee", d.cierre, "direccion", 50, false), foto(d.cierre)),
       error, h("div", { class: "guardar" }, guardar, boton("Volver sin guardar", lista))));
     scrollTo(0, 0);
   }

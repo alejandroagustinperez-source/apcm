@@ -5,7 +5,7 @@ los datos se cifran con `llave-publica.pem`; la llave privada está en Supabase 
 y solo la lee el usuario del tablero de la pantalla del auto.
 
 ## Cómo actualizar
-1. Usar solo la PC de casa (DESKTOP-H4UNB2C, deviceId 710d87d2-99bb-4dde-924b-cd16762ec4fc) con Claude in Chrome. Nunca la notebook del trabajo (GPV-N166).
+1. Usar solo la PC de casa de Alejandro con Claude in Chrome (el equipo exacto está en las instrucciones de la tarea programada).
 2. Search Console es la cuenta `/u/0/`. Para cada sitio y cada vista abrir
    `https://search.google.com/u/0/search-console/performance/search-analytics?resource_id=<SITIO codificado>&num_of_months=16&breakdown=<VISTA>&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION`
    - SITIOS: https://ap-cm.vercel.app/ · https://blog.reparacionessimplesdelhogar.com.ar/ · https://miquipu.com.ar/ · https://shammah-bebe.vercel.app/ · https://www.dateungustazo.com/ · https://www.selah-vida.com.ar/

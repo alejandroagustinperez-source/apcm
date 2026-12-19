@@ -111,7 +111,37 @@ body.apagada #escena,body.apagada #cortina{display:none}
 #puntos i{width:1.5vmin;height:1.5vmin;border-radius:99px;background:rgba(255,255,255,.35);transition:all .3s}
 #puntos i.on{width:5vmin;background:#fff}
 @media (orientation:portrait){
-  .lamina{grid-template-columns:minmax(0,1fr);align-content:center;gap:4vh}
+  :root{--u:min(1vw,.46vh)}
+  .lamina{grid-template-columns:minmax(0,1fr);align-content:center;gap:5vh;padding:calc(var(--u)*15) 6vw calc(var(--u)*22);padding:calc(var(--u)*15) max(6vw,env(safe-area-inset-right)) calc(var(--u)*22) max(6vw,env(safe-area-inset-left))}
   .lamina.sola .contenido{max-width:none}
   .velo{background:linear-gradient(0deg,var(--c1) 0%,color-mix(in srgb,var(--c1) 70%,transparent) 55%,rgba(0,0,0,.25) 100%)}
+  /* cabecera: el nombre puede ocupar dos renglones, "Publicidad" va chico al costado */
+  #arriba{top:calc(var(--u)*3.5);align-items:flex-start}
+  #marca{font-size:calc(var(--u)*4.4);line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip}
+  #publi{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*.9) calc(var(--u)*2.2)}
+  /* textos más grandes: en vertical sobra alto */
+  .titulo{font-size:calc(var(--u)*15)}
+  .gancho{padding:calc(var(--u)*15) 6vw calc(var(--u)*22)}
+  .gancho .titulo{font-size:calc(var(--u)*13.5);max-width:none}
+  .texto{font-size:calc(var(--u)*6.6)}
+  .antes{font-size:calc(var(--u)*4.6)}
+  .solucion{font-size:calc(var(--u)*9)}
+  .chips span,.lista li{font-size:calc(var(--u)*5.4);padding:calc(var(--u)*2.2) calc(var(--u)*3.4)}
+  .lista.grilla li,.conqr .lista.grilla li{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*2) calc(var(--u)*2.4)}
+  .conqr .lista li{font-size:calc(var(--u)*5)}
+  .conqr .solucion{font-size:calc(var(--u)*8.4)}
+  .conqr .chips span{font-size:calc(var(--u)*4.8)}
+  .globo{font-size:calc(var(--u)*5)}
+  .cuenta div{font-size:calc(var(--u)*4.6)}.cuenta h3{font-size:calc(var(--u)*3.8)}.cuenta .total{font-size:calc(var(--u)*6)}
+  .grande b{font-size:calc(var(--u)*30)}.grande span{font-size:calc(var(--u)*5.4)}
+  .cierre .titulo{font-size:calc(var(--u)*13)}
+  .direccion{font-size:calc(var(--u)*5)}
+  .celu{height:auto;max-height:46vh;width:auto;max-width:100%}
+  /* QR chico: abajo a la derecha, sin tapar el texto */
+  .lamina.conqr{padding-right:6vw;padding-right:max(6vw,env(safe-area-inset-right))}
+  .qr.chico{right:calc(var(--u)*5);bottom:calc(var(--u)*9)}.qr.chico svg{width:calc(var(--u)*26);height:calc(var(--u)*26)}.qr.chico small{font-size:calc(var(--u)*3)}
+  .qr svg{width:calc(var(--u)*58);height:calc(var(--u)*58)}.qr small{font-size:calc(var(--u)*3.8)}
+  .apunta{font-size:calc(var(--u)*6)}
+  #cortina b{font-size:calc(var(--u)*13)}
+  #puntos{bottom:calc(var(--u)*3)}#puntos i{height:calc(var(--u)*1.8);width:calc(var(--u)*1.8)}#puntos i.on{width:calc(var(--u)*6)}
 }
